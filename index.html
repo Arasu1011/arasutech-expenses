@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARASUTECH Expenses</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a finance desk's monthly expense brief – plain, exact, quick to scan.
+   IDEA: a newspaper graphics page about one company's month of spending.
+   PICTURE: twelve months of spending as bars, the chosen month in claret.
+   COLOUR and TYPE: pale pink ground, ink, teal for normal, claret for focus; Libre Franklin 800/400.
+   LAYOUT: actions + finding + key figures + chart first, then what moved, the report, then the entries. */
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff6f2,#2a201b);--ink:light-dark(#1a1817,#f3e9e4);--mut:light-dark(#6b605b,#b5a79f);--line:light-dark(#e8c9bf,#45362e);--teal:light-dark(#0d7680,#4fb7c0);--tl:light-dark(#9cc9cc,#2f6a70);--cl:light-dark(#990f3d,#ff7aa2);--up:light-dark(#b3122e,#ff8597);--dn:light-dark(#0b7a3e,#5fd394);--warn:light-dark(#9a5b00,#ffc266)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1,h2{font-weight:800;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,4.2vw,46px)}h2{font-size:22px;margin-bottom:14px}
+.mut{color:var(--mut)}.small{font-size:13px}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.pri{background:var(--cl);border-color:var(--cl);color:#fff}
+.btn:disabled{opacity:.55;cursor:default}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<!-- ============ Header: actions, headline, key figures, 12-month chart ============ -->
+<style>
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.co{font-weight:800}
+.mnav{display:flex;gap:6px;align-items:center}
+#mLbl{font-weight:600;min-width:9.5em;text-align:center}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+#lede{font-size:17px;max-width:70ch;margin:10px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0}
+.kpi{background:var(--card);border-radius:10px;padding:14px 16px}
+.kpi b{display:block;font-size:clamp(22px,2.6vw,30px);font-weight:800;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mut)}
+.chg{font-size:13px;font-weight:600;white-space:nowrap}.chg.up{color:var(--up)}.chg.dn{color:var(--dn)}
+.chartbox{background:var(--card);border-radius:10px;padding:16px}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mut);margin-bottom:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+#state{padding:12px 16px;border-radius:8px;background:var(--card);margin-bottom:14px}
+.alert{padding:12px 16px;border-radius:8px;background:var(--card);border-left:4px solid var(--warn);margin-bottom:14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<header class="band" style="padding-bottom:8px">
+  <div class="top">
+    <div class="co" id="coName">ARASUTECH SOLUTION PTE. LTD. · Expenses</div>
+    <div class="mnav">
+      <button class="btn" id="prev" aria-label="Previous month">‹</button>
+      <div id="mLbl">–</div>
+      <button class="btn" id="next" aria-label="Next month">›</button>
+    </div>
+  </div>
+  <div class="acts" style="margin-bottom:18px">
+    <button class="btn pri" id="upBtn">Upload bill photos</button>
+    <button class="btn" id="add">+ Add manually</button>
+    <button class="btn" id="xlsBtn">Download Excel</button>
+    <button class="btn" id="setBtn">Company details</button>
+    <button class="btn" id="bkBtn">Backup / restore</button>
+  </div>
+  <div id="state" hidden></div>
+  <div class="alert" id="backupBar" hidden><span id="backupTxt"></span><button class="btn" id="backupGo">Save backup</button></div>
+  <div class="alert" id="reviewBar" hidden><span id="reviewTxt"></span><button class="btn" id="reviewGo">Show them</button></div>
+  <h1 id="head">Loading expenses…</h1>
+  <p id="lede" class="mut"></p>
+  <div class="kpis" id="kpis"></div>
+  <div class="chartbox">
+    <div class="legend"><span><i style="background:var(--cl)"></i>Selected month</span><span><i style="background:var(--tl)"></i>Other months</span><span>Tap a bar to open that month</span></div>
+    <div class="fig"><svg id="mchart" role="img" aria-label="Spending by month"></svg></div>
+  </div>
+</header>
+
+<!-- ============ Analysis: categories, movers, payment source, report, largest ============ -->
+<style>
+.grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px}
+.panel{background:var(--card);border-radius:10px;padding:18px}
+.crow{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 9.5em;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.crow:last-child{border:0}
+.cn{font-size:14px}
+.cb i{display:block;height:9px;border-radius:2px;margin:2px 0}
+.cb .now{background:var(--cl)}.cb .prv{background:var(--tl)}
+.cv{text-align:right;font-size:14px;white-space:nowrap}
+.mv{list-style:none;padding:0;margin:0 0 16px}
+.mv li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+#report p{margin:0 0 10px;max-width:70ch}
+.src{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:5px 0}
+.meter{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:6px}.meter i{display:block;height:100%;background:var(--teal)}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.crow{grid-template-columns:minmax(0,1fr) 8.5em}.cb{grid-column:1/-1;grid-row:2}}
+</style>
+<section class="band" style="padding-top:12px">
+  <div class="grid2">
+    <div class="panel">
+      <h2>By category: this month vs last month</h2>
+      <div class="legend"><span><i style="background:var(--cl)"></i><span id="lgNow">This month</span></span><span><i style="background:var(--tl)"></i><span id="lgPrv">Last month</span></span></div>
+      <div id="cats"></div>
+    </div>
+    <div class="panel">
+      <h2>What went up, what came down</h2>
+      <div class="small mut">Increased most</div><ul class="mv" id="ups"></ul>
+      <div class="small mut">Reduced most</div><ul class="mv" id="dns"></ul>
+      <h2 style="margin-top:8px">Paid from</h2><div id="srcs"></div>
+    </div>
+  </div>
+</section>
+<section class="band" style="padding-top:0">
+  <div class="grid2">
+    <div class="panel"><h2>Monthly report</h2><div id="report"></div></div>
+    <div class="panel"><h2>Largest expenses this month</h2><ul class="mv" id="topx"></ul></div>
+  </div>
+</section>
+
+<!-- ============ Entries table ============ -->
+<style>
+.tbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px}
+.tbar input{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);width:min(320px,100%)}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:10px;overflow:hidden}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:14px}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;border:1px solid var(--line);white-space:nowrap;margin:0 4px 2px 0}
+.tag.no{border-color:var(--up);color:var(--up)}.tag.ok{border-color:var(--dn);color:var(--dn)}.tag.chk{border-color:var(--warn);color:var(--warn)}
+td a{color:var(--teal)}
+.lnk{background:none;border:0;color:var(--teal);cursor:pointer;padding:4px 0;min-height:32px;font-weight:600}
+tfoot td{font-weight:800}
+@media(max-width:600px){.stack td.n{text-align:start}.stack tfoot td:empty{display:none}}
+</style>
+<section class="band" style="padding-top:0">
+  <div class="tbar"><h2 style="margin:0" id="entTitle">Entries</h2><input id="q" type="search" placeholder="Search payee, item, category…" aria-label="Search entries"></div>
+  <table class="stack"><thead><tr><th>Date</th><th>Payee / item</th><th>Category</th><th class="n">Amount</th><th class="n">GST</th><th>Paid from</th><th>Bill</th><th></th></tr></thead><tbody id="tb"></tbody><tfoot id="tf"></tfoot></table>
+</section>
+
+<!-- ============ Dialogs (shared look) ============ -->
+<style>
+.ov{position:fixed;inset:0;background:rgba(20,12,10,.55);display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto;z-index:9}
+.dlg{background:var(--card);border-radius:12px;padding:20px;width:min(640px,100%)}
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fg label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
+.fg .w{grid-column:1/-1}
+.fg input,.fg select,.fg textarea{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.calc{grid-column:1/-1;background:var(--bg);border-radius:8px;padding:10px 12px;font-size:14px;display:flex;gap:18px;flex-wrap:wrap}
+.calc b{white-space:nowrap}
+.drop{grid-column:1/-1;border:2px dashed var(--line);border-radius:10px;padding:14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.drop.on{border-color:var(--teal)}
+.drop img{max-height:90px;max-width:120px;border-radius:6px}
+.radios{display:flex;gap:14px;flex-wrap:wrap}
+.radios label{flex-direction:row!important;align-items:center;gap:6px;color:var(--ink)!important;font-size:15px!important}
+.radios input{min-height:auto!important;width:18px;height:18px}
+.dfoot{display:flex;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}
+.msg{font-size:14px;color:var(--up);margin-top:8px}
+.plist{list-style:none;padding:0;margin:12px 0 0;max-height:300px;overflow:auto}
+.plist li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.plist .st{white-space:nowrap;color:var(--mut)}.plist .ok{color:var(--dn)}.plist .er{color:var(--up)}
+@media(max-width:520px){.fg{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<!-- Add / edit one expense -->
+<div class="ov" id="ov" hidden>
+  <form class="dlg" id="frm" novalidate>
+    <h2 id="dTitle">Add expense</h2>
+    <div class="fg">
+      <div class="drop">
+        <div id="prev2" class="small mut">No bill attached</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <label class="btn" id="upLbl" style="color:var(--ink);font-size:16px">Attach bill photo / PDF<input type="file" id="file" accept="image/*,application/pdf" hidden></label>
+          <button type="button" class="btn" id="readBill" hidden>Read bill</button>
+        </div>
+      </div>
+      <label>Date<input type="date" id="fDate" required></label>
+      <label>Category<select id="fCat"></select></label>
+      <label class="w">Supplier / payee<input id="fPayee" required autocomplete="off" list="payees"></label>
+      <datalist id="payees"></datalist>
+      <label class="w">What was bought / purpose<input id="fDesc" autocomplete="off"></label>
+      <label>Total paid (S$)<input id="fAmt" type="number" step="0.01" min="0" inputmode="decimal" required></label>
+      <label>GST<select id="fGstMode"><option value="incl">Includes 9% GST (auto)</option><option value="manual">Enter GST from bill</option><option value="none">No GST</option></select></label>
+      <label id="gstWrap" hidden>GST on bill (S$)<input id="fGst" type="number" step="0.01" min="0" inputmode="decimal"></label>
+      <label>Paid from<select id="fSrc"></select></label>
+      <div class="calc" id="calc"></div>
+      <div class="w"><div class="small mut" style="margin-bottom:4px">Bill status</div>
+        <div class="radios"><label><input type="radio" name="bill" value="bill" checked>Tax invoice / receipt</label><label><input type="radio" name="bill" value="payment">Payment proof only</label><label><input type="radio" name="bill" value="none">No bill</label></div></div>
+      <label>Invoice / receipt no.<input id="fRef" autocomplete="off"></label>
+      <label>Supplier GST reg. no.<input id="fGstNo" autocomplete="off" placeholder="e.g. 200801512K"></label>
+      <label class="w">Remarks<input id="fRem" autocomplete="off"></label>
+    </div>
+    <div class="msg" id="msg"></div>
+    <div class="dfoot">
+      <button type="button" class="btn" id="del" hidden>Delete</button>
+      <span style="flex:1"></span>
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="submit" class="btn pri" id="save">Save</button>
+    </div>
+  </form>
+</div>
+
+<!-- Upload many bills -->
+<div class="ov" id="upOv" hidden>
+  <div class="dlg">
+    <h2>Upload bill photos</h2>
+    <p class="mut small" style="margin:0 0 12px" id="upHint">Choose one or more photos of bills, receipts or payment screenshots. Each one is read and added as an expense marked “Check”. Open it to confirm the figures.</p>
+    <div class="fg">
+      <div class="drop" id="dropZone"><span class="small mut" id="dzTxt">Drop photos here, or</span>
+        <label class="btn" style="color:var(--ink);font-size:16px">Choose files<input type="file" id="bulkFiles" accept="image/*,application/pdf" multiple hidden></label></div>
+      <label>Paid from (for all of these)<select id="bulkSrc"></select></label>
+      <label>If the date can't be read, use<input type="date" id="bulkDate"></label>
+    </div>
+    <ul class="plist" id="plist"></ul>
+    <div class="msg" id="upMsg"></div>
+    <div class="dfoot"><span style="flex:1"></span><button type="button" class="btn" data-close id="upClose">Close</button><button type="button" class="btn pri" id="upStart" disabled>Add these bills</button></div>
+  </div>
+</div>
+
+<!-- Download Excel / CSV -->
+<div class="ov" id="xlOv" hidden>
+  <div class="dlg">
+    <h2>Download expense claim</h2>
+    <p class="mut small" style="margin:0 0 12px">An Excel workbook set out for Singapore: the claim with GST split, reimbursement, input tax claimable, summary and declaration, plus sheets by category, by month, a GST input tax listing, bills still to collect, and notes on IRAS rules.</p>
+    <div class="radios" id="xlPeriods" style="flex-direction:column;gap:10px"></div>
+    <div class="msg" id="xlMsg"></div>
+    <div class="dfoot"><button type="button" class="btn" id="csvGo">Download CSV</button><span style="flex:1"></span><button type="button" class="btn" data-close>Cancel</button><button type="button" class="btn pri" id="xlGo">Download Excel</button></div>
+  </div>
+</div>
+
+<!-- Company details used on the claim -->
+<div class="ov" id="stOv" hidden>
+  <form class="dlg" id="stFrm" novalidate>
+    <h2>Company details</h2>
+    <p class="mut small" style="margin:0 0 12px">These print at the top of the Excel claim.</p>
+    <div class="fg">
+      <label class="w">Company name<input id="sCo" autocomplete="off"></label>
+      <label>UEN<input id="sUen" autocomplete="off"></label>
+      <label>GST-registered?<select id="sGst"><option value="unknown">Not confirmed</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+      <label class="w">Address<input id="sAddr" autocomplete="off"></label>
+      <label>Claimant<input id="sClaim" autocomplete="off"></label>
+      <label>Approver (Director)<input id="sAppr" autocomplete="off"></label>
+    </div>
+    <div class="msg" id="stMsg"></div>
+    <div class="dfoot"><span style="flex:1"></span><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn pri">Save</button></div>
+  </form>
+</div>
+
+<!-- Backup and restore -->
+<div class="ov" id="bkOv" hidden>
+  <div class="dlg">
+    <h2>Backup and restore</h2>
+    <p class="mut small" style="margin:0 0 10px">Your records are saved only in this browser on this device. Save a backup file regularly, for example at each month end, and keep it in Google Drive, email or WhatsApp. To move to another phone or computer, save a backup here and restore it there. Clearing the browser's data deletes the records on this device.</p>
+    <p class="small" id="bkInfo" style="margin:0 0 10px"></p>
+    <label class="small" style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><input type="checkbox" id="bkPhotos" checked style="width:18px;height:18px">Include bill photos (makes the file larger)</label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="btn pri" id="bkSave">Save backup file</button>
+      <label class="btn" style="color:var(--ink);font-size:16px">Restore from a backup file<input type="file" id="bkFile" accept=".json,application/json" hidden></label>
+    </div>
+    <div class="msg" id="bkMsg"></div>
+    <div class="dfoot"><span style="flex:1"></span><button type="button" class="btn" data-close>Close</button></div>
+  </div>
+</div>
+
+<script>
+/* ===== xlsx-writer.js ===== */
+/* xlsx-writer.js
+ * A small, dependency-free writer for Excel (.xlsx) files.
+ *
+ * Usage:
+ *   const bytes = XlsxWriter.build([{ name: "Sheet 1", rows: [["A", 1], ["B", { f: "B1*2", v: 2, s: XlsxWriter.S.money }]] }]);
+ *   // bytes is a Uint8Array holding the .xlsx file
+ *
+ * A cell is: a string, a number, null, or an object { v, f, s }
+ *   v = value (string or number), f = formula without "=", s = style number from XlsxWriter.S
+ * A sheet is: { name, rows, cols: [widths], merges: ["A1:D1"], freeze: rowsToFreeze, landscape: true }
+ */
+(function (root) {
+  "use strict";
+
+  // ---- Styles (index into cellXfs below) ----
+  const S = {
+    plain: 0, bold: 1, title: 2, header: 3, text: 4, money: 5, date: 6,
+    totalMoney: 7, totalLabel: 8, percent: 9, integer: 10, moneyBold: 11, wrap: 12, label: 13
+  };
+
+  const STYLES_XML =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+    '<numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/></numFmts>' +
+    '<fonts count="5">' +
+      '<font><sz val="11"/><name val="Calibri"/></font>' +
+      '<font><b/><sz val="11"/><name val="Calibri"/></font>' +
+      '<font><b/><sz val="15"/><name val="Calibri"/></font>' +
+      '<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>' +
+      '<font><sz val="11"/><color rgb="FF595959"/><name val="Calibri"/></font>' +
+    '</fonts>' +
+    '<fills count="4">' +
+      '<fill><patternFill patternType="none"/></fill>' +
+      '<fill><patternFill patternType="gray125"/></fill>' +
+      '<fill><patternFill patternType="solid"><fgColor rgb="FF0D7680"/><bgColor indexed="64"/></patternFill></fill>' +
+      '<fill><patternFill patternType="solid"><fgColor rgb="FFFCE4DC"/><bgColor indexed="64"/></patternFill></fill>' +
+    '</fills>' +
+    '<borders count="2">' +
+      '<border><left/><right/><top/><bottom/><diagonal/></border>' +
+      '<border><left style="thin"><color rgb="FFBFBFBF"/></left><right style="thin"><color rgb="FFBFBFBF"/></right>' +
+      '<top style="thin"><color rgb="FFBFBFBF"/></top><bottom style="thin"><color rgb="FFBFBFBF"/></bottom><diagonal/></border>' +
+    '</borders>' +
+    '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+    '<cellXfs count="14">' +
+      '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +                                                   // 0 plain
+      '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +                                     // 1 bold
+      '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +                                     // 2 title
+      '<xf numFmtId="0" fontId="3" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>' + // 3 header
+      '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>' + // 4 text
+      '<xf numFmtId="4" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment vertical="top"/></xf>' + // 5 money
+      '<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="top"/></xf>' + // 6 date
+      '<xf numFmtId="4" fontId="1" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"/>' + // 7 total money
+      '<xf numFmtId="0" fontId="1" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>' +       // 8 total label
+      '<xf numFmtId="9" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/>' +             // 9 percent
+      '<xf numFmtId="1" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top"/></xf>' + // 10 integer
+      '<xf numFmtId="4" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/>' +               // 11 money bold
+      '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>' + // 12 wrap
+      '<xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +                                     // 13 grey label
+    '</cellXfs>' +
+    '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
+    '</styleSheet>';
+
+  // ---- Helpers ----
+  const esc = (s) => String(s)
+    .replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]))
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "");
+
+  function colName(i) { // 0 -> A, 25 -> Z, 26 -> AA
+    let s = "";
+    for (let n = i + 1; n > 0; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + ((n - 1) % 26)) + s;
+    return s;
+  }
+
+  function cellXml(ref, cell) {
+    const o = (cell !== null && typeof cell === "object") ? cell : { v: cell };
+    const s = o.s ? ` s="${o.s}"` : "";
+    if (o.f != null) {
+      const t = typeof o.v === "string" ? ' t="str"' : "";
+      const v = o.v != null ? `<v>${esc(o.v)}</v>` : "";
+      return `<c r="${ref}"${s}${t}><f>${esc(o.f)}</f>${v}</c>`;
+    }
+    if (typeof o.v === "number" && isFinite(o.v)) return `<c r="${ref}"${s}><v>${o.v}</v></c>`;
+    if (o.v == null || o.v === "") return o.s ? `<c r="${ref}"${s}/>` : "";
+    return `<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${esc(o.v)}</t></is></c>`;
+  }
+
+  function sheetXml(sh) {
+    let x = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
+      'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">';
+    if (sh.landscape) x += '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>';
+    x += '<sheetViews><sheetView workbookViewId="0">';
+    if (sh.freeze) x += `<pane ySplit="${sh.freeze}" topLeftCell="A${sh.freeze + 1}" activePane="bottomLeft" state="frozen"/>`;
+    x += '</sheetView></sheetViews>';
+    if (sh.cols && sh.cols.length) {
+      x += "<cols>" + sh.cols.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("") + "</cols>";
+    }
+    x += "<sheetData>";
+    sh.rows.forEach((row, ri) => {
+      if (!row || !row.length) return;
+      const cells = row.map((c, ci) => (c == null ? "" : cellXml(colName(ci) + (ri + 1), c))).join("");
+      if (cells) x += `<row r="${ri + 1}">${cells}</row>`;
+    });
+    x += "</sheetData>";
+    if (sh.merges && sh.merges.length) {
+      x += `<mergeCells count="${sh.merges.length}">` + sh.merges.map((m) => `<mergeCell ref="${m}"/>`).join("") + "</mergeCells>";
+    }
+    x += '<pageMargins left="0.4" right="0.4" top="0.6" bottom="0.6" header="0.3" footer="0.3"/>';
+    if (sh.landscape) x += '<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>';
+    return x + "</worksheet>";
+  }
+
+  const safeSheetName = (n, i) => (String(n || "Sheet " + (i + 1)).replace(/[\[\]:*?\/\\]/g, " ").slice(0, 31));
+
+  function workbookFiles(sheets) {
+    const names = sheets.map((s, i) => safeSheetName(s.name, i));
+    const files = [];
+    files.push({ name: "[Content_Types].xml", text:
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+      '<Default Extension="xml" ContentType="application/xml"/>' +
+      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+      '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+      sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("") +
+      "</Types>" });
+    files.push({ name: "_rels/.rels", text:
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+      "</Relationships>" });
+    files.push({ name: "xl/workbook.xml", text:
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+      "<sheets>" + names.map((n, i) => `<sheet name="${esc(n)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("") + "</sheets>" +
+      '<calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>' });
+    files.push({ name: "xl/_rels/workbook.xml.rels", text:
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("") +
+      `<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>` +
+      "</Relationships>" });
+    files.push({ name: "xl/styles.xml", text: STYLES_XML });
+    sheets.forEach((s, i) => files.push({ name: `xl/worksheets/sheet${i + 1}.xml`, text: sheetXml(s) }));
+    return files;
+  }
+
+  // ---- ZIP (stored, no compression) ----
+  const CRC_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+  function crc32(bytes) {
+    let c = 0xffffffff;
+    for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 255] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  }
+
+  function zip(files) {
+    const enc = new TextEncoder();
+    const DOS_DATE = 33; // 1 Jan 1980
+    const chunks = [], central = [];
+    let offset = 0;
+    for (const f of files) {
+      const name = enc.encode(f.name), data = enc.encode(f.text), crc = crc32(data);
+      const h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true);
+      h.setUint16(8, 0, true); h.setUint16(10, 0, true); h.setUint16(12, DOS_DATE, true);
+      h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true);
+      h.setUint16(26, name.length, true); h.setUint16(28, 0, true);
+      chunks.push(new Uint8Array(h.buffer), name, data);
+      const c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
+      c.setUint16(10, 0, true); c.setUint16(12, 0, true); c.setUint16(14, DOS_DATE, true);
+      c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true);
+      c.setUint16(28, name.length, true); c.setUint32(42, offset, true);
+      central.push(new Uint8Array(c.buffer), name);
+      offset += 30 + name.length + data.length;
+    }
+    const centralSize = central.reduce((s, a) => s + a.length, 0);
+    const e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+    e.setUint32(12, centralSize, true); e.setUint32(16, offset, true);
+    const all = [...chunks, ...central, new Uint8Array(e.buffer)];
+    const out = new Uint8Array(all.reduce((s, a) => s + a.length, 0));
+    let p = 0;
+    for (const a of all) { out.set(a, p); p += a.length; }
+    return out;
+  }
+
+  // Excel stores dates as days since 30 Dec 1899
+  function excelDate(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+    if (!m) return null;
+    return (Date.UTC(+m[1], +m[2] - 1, +m[3]) - Date.UTC(1899, 11, 30)) / 86400000;
+  }
+
+  root.XlsxWriter = { S, colName, excelDate, build: (sheets) => zip(workbookFiles(sheets)) };
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+/* ===== claim-workbook.js ===== */
+/* claim-workbook.js
+ * Business rules for the expense claim, and the Excel workbook built from them.
+ * Needs xlsx-writer.js loaded first.
+ *
+ *   Claim.CATEGORIES, Claim.SOURCES, Claim.COMPANY_ACCOUNT  – lists used by the site
+ *   Claim.inputTax(row, settings)  -> { label, amount }     – can the GST be claimed?
+ *   Claim.workbook(options)        -> Uint8Array (.xlsx)
+ *
+ * An expense row looks like:
+ *   { date:"2026-12-03", payee, desc, category, amount (total incl. GST), gst, paidFrom,
+ *     bill:"bill"|"payment"|"none", ref, gstNo, remarks }
+ */
+(function (root) {
+  "use strict";
+  const X = root.XlsxWriter;
+  const S = X.S;
+
+  const CATEGORIES = [
+    "Project materials & supplies", "Tools & equipment", "Vehicle – fuel", "Vehicle – GBD4545Z payments",
+    "Repairs & maintenance", "Travel", "Government fees (LTA)", "Foreign worker levy (MOM)", "CPF contributions",
+    "Salaries & wages", "Staff accommodation (rent)", "Meals & refreshments", "Staff provisions & groceries",
+    "General supplies", "Medical", "Professional fees", "Tax payments (IRAS)",
+    "Transfers to individuals – purpose to confirm", "Other – purpose to confirm"
+  ];
+  const SOURCES = [
+    "Company MariBank a/c 252352594", "OCBC 360 a/c ending 187001",
+    "Personal MariBank a/c 126837234", "At counter – cash / NETS / QR"
+  ];
+  const COMPANY_ACCOUNT = SOURCES[0];
+  const DOC_LABEL = { bill: "Tax invoice / receipt", payment: "Payment proof only", none: "No bill" };
+
+  // GST that IRAS does not let a business claim back, whatever the invoice (GST (General) Regulations 26 and 27)
+  const BLOCKED = { "Medical": "No – staff medical expenses are blocked" };
+
+  const num = (v) => Math.round((+v || 0) * 100) / 100;
+  const reimburse = (r) => (r.paidFrom === COMPANY_ACCOUNT ? "No" : "Yes");
+
+  function inputTax(r, settings) {
+    const gst = num(r.gst), reg = (settings && settings.gstReg) || "unknown";
+    if (!gst) return { label: "No GST charged", amount: 0 };
+    if (reg === "no") return { label: "No – company not GST-registered", amount: 0 };
+    if (r.bill !== "bill") return { label: "No – tax invoice / receipt needed", amount: 0 };
+    if (BLOCKED[r.category]) return { label: BLOCKED[r.category], amount: 0 };
+    if (reg !== "yes") return { label: "Only if company is GST-registered", amount: 0 };
+    if (/^Vehicle/.test(r.category || "")) return { label: "Yes, if goods vehicle (blocked for motor cars)", amount: gst };
+    if (num(r.amount) > 1000) return { label: "Yes – full tax invoice addressed to company needed", amount: gst };
+    return { label: "Yes", amount: gst };
+  }
+
+  const dmy = (iso) => (iso ? iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4) : "");
+  const monthLabel = (m) => new Date(+m.slice(0, 4), +m.slice(5) - 1, 1).toLocaleString("en-SG", { month: "short", year: "numeric" });
+  const byDate = (a, b) => (a.date || "").localeCompare(b.date || "");
+  const sum = (list, f) => num(list.reduce((s, r) => s + (+f(r) || 0), 0));
+  const regText = (st) => ({ yes: "Yes", no: "No" }[st.gstReg] || "Not confirmed");
+
+  // Header block shared by the sheets: returns rows
+  function header(title, st, lines) {
+    const rows = [[{ v: title, s: S.title }], [{ v: st.company || "", s: S.bold }]];
+    lines.forEach(([k, v]) => rows.push([{ v: k, s: S.label }, null, v == null ? "" : v]));
+    rows.push([]);
+    return rows;
+  }
+  const totalCell = (col, first, last, value) =>
+    last >= first ? { f: `SUM(${col}${first}:${col}${last})`, v: value, s: S.totalMoney } : { v: 0, s: S.totalMoney };
+
+  // ---------- Sheet 1: the claim itself ----------
+  function claimSheet(list, st, label, today) {
+    const rows = header("EXPENSE CLAIM / EXPENDITURE REPORT", st, [
+      ["UEN", st.uen], ["Address", st.address], ["Claimant", st.claimant], ["Claim period", label],
+      ["Currency", "SGD (Singapore dollars)"], ["GST-registered", regText(st)], ["Prepared on", dmy(today)]
+    ]);
+    rows.push(["S/N", "Date", "Supplier / payee", "Supplier GST reg. no.", "Invoice / receipt no.", "Description",
+      "Category", "Amount before GST (S$)", "GST (S$)", "Total paid (S$)", "Paid from", "Reimburse to claimant?",
+      "Supporting document", "Input tax claimable?", "Claimable GST (S$)", "Remarks"].map((h) => ({ v: h, s: S.header })));
+    const headRow = rows.length, first = headRow + 1, last = headRow + list.length;
+
+    list.forEach((r, i) => {
+      const n = first + i, it = inputTax(r, st);
+      rows.push([
+        { v: i + 1, s: S.integer }, { v: X.excelDate(r.date), s: S.date }, { v: r.payee || "", s: S.text },
+        { v: r.gstNo || "", s: S.text }, { v: r.ref || "", s: S.text }, { v: r.desc || "", s: S.text },
+        { v: r.category || "", s: S.text }, { f: `J${n}-I${n}`, v: num(r.amount - num(r.gst)), s: S.money },
+        { v: num(r.gst), s: S.money }, { v: num(r.amount), s: S.money }, { v: r.paidFrom || "", s: S.text },
+        { v: reimburse(r), s: S.text }, { v: DOC_LABEL[r.bill] || DOC_LABEL.none, s: S.text },
+        { v: it.label, s: S.text }, { v: it.amount, s: S.money }, { v: r.remarks || "", s: S.text }
+      ]);
+    });
+    if (!list.length) rows.push([{ v: "No expenses in this period", s: S.text }]);
+
+    const T = sum(list, (r) => r.amount), G = sum(list, (r) => r.gst);
+    const lbl = { v: "", s: S.totalLabel };
+    rows.push([lbl, lbl, { v: `TOTAL (${list.length} items)`, s: S.totalLabel }, lbl, lbl, lbl, lbl,
+      totalCell("H", first, last, num(T - G)), totalCell("I", first, last, G), totalCell("J", first, last, T),
+      lbl, lbl, lbl, lbl, totalCell("O", first, last, sum(list, (r) => inputTax(r, st).amount)), lbl]);
+    rows.push([]);
+
+    // Summary (formulas, so it updates if someone edits the rows in Excel)
+    const R = (c) => `${c}${first}:${c}${Math.max(first, last)}`;
+    const has = list.length > 0;
+    const line = (k, f, v) => rows.push([null, null, { v: k, s: S.bold }, has ? { f, v, s: S.moneyBold } : { v: 0, s: S.moneyBold }]);
+    rows.push([null, null, { v: "Summary", s: S.title }]);
+    line("Total expenditure (S$)", `SUM(${R("J")})`, T);
+    line("Paid directly from company account (S$)", `SUMIF(${R("L")},"No",${R("J")})`, sum(list.filter((r) => reimburse(r) === "No"), (r) => r.amount));
+    line("Amount to reimburse to claimant (S$)", `SUMIF(${R("L")},"Yes",${R("J")})`, sum(list.filter((r) => reimburse(r) === "Yes"), (r) => r.amount));
+    line("GST shown on bills (S$)", `SUM(${R("I")})`, G);
+    line("Input tax claimable (S$)", `SUM(${R("O")})`, sum(list, (r) => inputTax(r, st).amount));
+    rows.push([]);
+    rows.push([null, null, { v: "By payment source", s: S.bold }]);
+    SOURCES.forEach((src) => line(src, `SUMIF(${R("K")},"${src}",${R("J")})`, sum(list.filter((r) => r.paidFrom === src), (r) => r.amount)));
+    rows.push([]);
+    rows.push([{ v: "Declaration", s: S.bold }]);
+    rows.push([`I certify that the expenses above were incurred wholly and exclusively for the business of ${st.company || "the company"}, are supported by the attached bills / receipts, and have not been claimed before.`]);
+    rows.push([]);
+    [["Claimant (name / signature / date)", st.claimant || ""], ["Approved by – Director (name / signature / date)", st.approver || ""],
+      ["Verified by – Accounts (name / signature / date)", ""]].forEach(([k, who]) => {
+      rows.push([{ v: k, s: S.bold }, null, null, null, (who ? who + "   " : "") + "______________________________"]);
+      rows.push([]);
+    });
+    return { name: "Expense Claim", rows, freeze: headRow, landscape: true,
+      cols: [5, 11, 38, 16, 22, 40, 26, 13, 10, 12, 26, 11, 18, 30, 12, 30] };
+  }
+
+  // ---------- Sheet 2: categories, this period vs the one before ----------
+  function categorySheet(list, prev, st, label, prevLabel) {
+    const rows = header("EXPENSES BY CATEGORY", st, [["Period", label], ["Compared with", prevLabel]]);
+    rows.push(["Category", "Items", "Total (S$)", "GST (S$)", "Before GST (S$)", `${prevLabel} (S$)`, "Change (S$)", "Change %"]
+      .map((h) => ({ v: h, s: S.header })));
+    const head = rows.length, cats = {};
+    for (const r of list) (cats[r.category] = cats[r.category] || { now: [], prev: [] }).now.push(r);
+    for (const r of prev) (cats[r.category] = cats[r.category] || { now: [], prev: [] }).prev.push(r);
+    const keys = Object.keys(cats).sort((a, b) => sum(cats[b].now, (r) => r.amount) - sum(cats[a].now, (r) => r.amount));
+    keys.forEach((k, i) => {
+      const n = head + 1 + i, a = cats[k].now, b = cats[k].prev;
+      const t = sum(a, (r) => r.amount), g = sum(a, (r) => r.gst), p = sum(b, (r) => r.amount);
+      rows.push([{ v: k, s: S.text }, { v: a.length, s: S.integer }, { v: t, s: S.money }, { v: g, s: S.money },
+        { f: `C${n}-D${n}`, v: num(t - g), s: S.money }, { v: p, s: S.money }, { f: `C${n}-F${n}`, v: num(t - p), s: S.money },
+        { f: `IF(F${n}=0,"",G${n}/F${n})`, v: p ? (t - p) / p : "", s: S.percent }]);
+    });
+    const first = head + 1, last = head + keys.length, lbl = { v: "", s: S.totalLabel };
+    const T = sum(list, (r) => r.amount), P = sum(prev, (r) => r.amount);
+    rows.push([{ v: "TOTAL", s: S.totalLabel }, last >= first ? { f: `SUM(B${first}:B${last})`, v: list.length, s: S.totalLabel } : lbl,
+      totalCell("C", first, last, T), totalCell("D", first, last, sum(list, (r) => r.gst)),
+      totalCell("E", first, last, num(T - sum(list, (r) => r.gst))), totalCell("F", first, last, P),
+      totalCell("G", first, last, num(T - P)), lbl]);
+    return { name: "By Category", rows, freeze: head, cols: [40, 8, 14, 12, 15, 18, 14, 10] };
+  }
+
+  // ---------- Sheet 3: every month on record ----------
+  function monthSheet(all, st) {
+    const rows = header("MONTHLY SUMMARY", st, [["Covers", "All months on record"]]);
+    rows.push(["Month", "Items", "Total (S$)", "GST (S$)", "Paid by company (S$)", "To reimburse (S$)", "Without tax invoice / receipt (S$)", "Change vs previous month"]
+      .map((h) => ({ v: h, s: S.header })));
+    const head = rows.length, groups = {};
+    for (const r of all) if (r.date) (groups[r.date.slice(0, 7)] = groups[r.date.slice(0, 7)] || []).push(r);
+    Object.keys(groups).sort().forEach((m, i) => {
+      const n = head + 1 + i, a = groups[m];
+      rows.push([{ v: monthLabel(m), s: S.text }, { v: a.length, s: S.integer }, { v: sum(a, (r) => r.amount), s: S.money },
+        { v: sum(a, (r) => r.gst), s: S.money }, { v: sum(a.filter((r) => reimburse(r) === "No"), (r) => r.amount), s: S.money },
+        { v: sum(a.filter((r) => reimburse(r) === "Yes"), (r) => r.amount), s: S.money },
+        { v: sum(a.filter((r) => r.bill !== "bill"), (r) => r.amount), s: S.money },
+        i ? { f: `IF(C${n - 1}=0,"",(C${n}-C${n - 1})/C${n - 1})`, s: S.percent } : { v: "", s: S.percent }]);
+    });
+    return { name: "Monthly Summary", rows, freeze: head, cols: [14, 8, 14, 12, 18, 16, 22, 14] };
+  }
+
+  // ---------- Sheet 4: GST input tax listing ----------
+  function gstSheet(list, st, label) {
+    const rows = header("GST INPUT TAX LISTING", st, [["Period", label], ["GST-registered", regText(st)]]);
+    rows.push(["Date", "Supplier", "Supplier GST reg. no.", "Invoice / receipt no.", "Total (S$)", "GST (S$)", "Document", "Claimable?", "Claimable GST (S$)"]
+      .map((h) => ({ v: h, s: S.header })));
+    const head = rows.length, g = list.filter((r) => num(r.gst) > 0);
+    g.forEach((r) => {
+      const it = inputTax(r, st);
+      rows.push([{ v: X.excelDate(r.date), s: S.date }, { v: r.payee || "", s: S.text }, { v: r.gstNo || "", s: S.text },
+        { v: r.ref || "", s: S.text }, { v: num(r.amount), s: S.money }, { v: num(r.gst), s: S.money },
+        { v: DOC_LABEL[r.bill] || DOC_LABEL.none, s: S.text }, { v: it.label, s: S.text }, { v: it.amount, s: S.money }]);
+    });
+    const first = head + 1, last = head + g.length, lbl = { v: "", s: S.totalLabel };
+    rows.push([{ v: "TOTAL", s: S.totalLabel }, lbl, lbl, lbl, totalCell("E", first, last, sum(g, (r) => r.amount)),
+      totalCell("F", first, last, sum(g, (r) => r.gst)), lbl, lbl, totalCell("I", first, last, sum(g, (r) => inputTax(r, st).amount))]);
+    return { name: "GST Input Tax", rows, freeze: head, cols: [11, 32, 18, 24, 12, 10, 20, 36, 14] };
+  }
+
+  // ---------- Sheet 5: items still missing a proper bill ----------
+  function missingSheet(list, st, label) {
+    const rows = header("BILLS TO COLLECT", st, [["Period", label], ["Note", "Items below have no tax invoice / receipt on file yet."]]);
+    rows.push(["Date", "Supplier / payee", "Description", "Total (S$)", "Paid from", "Document on file", "Reference", "Remarks"].map((h) => ({ v: h, s: S.header })));
+    const head = rows.length, m = list.filter((r) => r.bill !== "bill");
+    m.forEach((r) => rows.push([{ v: X.excelDate(r.date), s: S.date }, { v: r.payee || "", s: S.text }, { v: r.desc || "", s: S.text },
+      { v: num(r.amount), s: S.money }, { v: r.paidFrom || "", s: S.text }, { v: DOC_LABEL[r.bill] || DOC_LABEL.none, s: S.text },
+      { v: r.ref || "", s: S.text }, { v: r.remarks || "", s: S.text }]));
+    const lbl = { v: "", s: S.totalLabel };
+    rows.push([{ v: `TOTAL (${m.length} items)`, s: S.totalLabel }, lbl, lbl, totalCell("D", head + 1, head + m.length, sum(m, (r) => r.amount)), lbl, lbl, lbl, lbl]);
+    return { name: "Bills To Collect", rows, freeze: head, cols: [11, 34, 36, 12, 28, 18, 30, 30] };
+  }
+
+  // ---------- Sheet 6: notes on Singapore rules ----------
+  function notesSheet(today) {
+    const lines = [
+      ["NOTES", S.title], ["", 0],
+      ["How the figures are worked out", S.bold],
+      ["• All amounts are in Singapore dollars. GST is at 9%. 'Amount before GST' = Total paid − GST.", 0],
+      ["• 'Reimburse to claimant' is Yes when the expense was paid personally (personal account or at the counter), and No when paid from the company account.", 0],
+      ["", 0],
+      ["Claiming GST (input tax) – IRAS conditions, in short", S.bold],
+      ["• Only a GST-registered company can claim input tax, and only for goods or services used for its business.", 0],
+      ["• Each claim must be supported by a valid tax invoice addressed to the company. For purchases of S$1,000 or less (including GST), a simplified tax invoice is enough.", 0],
+      ["• A payment screenshot or bank record alone is not a tax invoice.", 0],
+      ["• Claim input tax in the GST period that matches the invoice date.", 0],
+      ["• Blocked by GST (General) Regulations 26 and 27: staff medical expenses (with narrow exceptions), motor car costs including fuel, parking and servicing (goods vehicles such as vans and lorries are not blocked),", 0],
+      ["   club subscription fees, benefits for family members of staff, and betting or lottery transactions.", 0],
+      ["", 0],
+      ["Record keeping", S.bold],
+      ["• Keep all bills, invoices, receipts and payment records for at least 5 years. Electronic copies are acceptable if they are clear and complete.", 0],
+      ["", 0],
+      ["This is a working record to support claims and bookkeeping. Please have the company's accountant confirm the GST treatment before filing.", 0],
+      [`Generated on ${dmy(today)} from the ARASUTECH Expenses site.`, S.label]
+    ];
+    return { name: "Notes", rows: lines.map(([t, s]) => [s ? { v: t, s } : t]), cols: [160] };
+  }
+
+  /* options: { rows, prevRows, allRows, label, prevLabel, settings, today:"YYYY-MM-DD" } */
+  function workbook(o) {
+    const st = o.settings || {}, list = [...o.rows].sort(byDate);
+    return X.build([
+      claimSheet(list, st, o.label, o.today),
+      categorySheet(list, o.prevRows || [], st, o.label, o.prevLabel || "Previous period"),
+      monthSheet(o.allRows || list, st),
+      gstSheet(list, st, o.label),
+      missingSheet(list, st, o.label),
+      notesSheet(o.today)
+    ]);
+  }
+
+  root.Claim = { CATEGORIES, SOURCES, COMPANY_ACCOUNT, DOC_LABEL, inputTax, workbook };
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+/* ===== store.js ===== */
+/* store.js
+ * Saves everything in this browser, on this device (IndexedDB). Nothing is sent anywhere.
+ *   Store.all()            -> all expenses        Store.put(expense) / Store.remove(id)
+ *   Store.getPhoto(id)     -> Blob or undefined   Store.putPhoto(id, blob) / Store.removePhoto(id)
+ *   Store.getSettings()    -> object              Store.putSettings(object)
+ *   Store.getValue(key)    -> any                 Store.putValue(key, value)
+ *   Store.keepSafe()       -> asks the browser not to clear this data when space runs low
+ * Each expense is { _id, date, payee, desc, category, amount, gst, gstMode, paidFrom, bill, ref, gstNo,
+ *                   remarks, hasPhoto, review, at, edited }
+ */
+(function (root) {
+  "use strict";
+  const DB_NAME = "arasutech-expenses", VERSION = 1;
+  let opening = null;
+
+  function open() {
+    if (!opening) {
+      opening = new Promise((resolve, reject) => {
+        if (!root.indexedDB) { reject(new Error("This browser can't store data.")); return; }
+        const req = indexedDB.open(DB_NAME, VERSION);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains("expenses")) db.createObjectStore("expenses", { keyPath: "_id" });
+          if (!db.objectStoreNames.contains("photos")) db.createObjectStore("photos");
+          if (!db.objectStoreNames.contains("settings")) db.createObjectStore("settings");
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      opening.catch(() => { opening = null; });
+    }
+    return opening;
+  }
+
+  // Runs fn(objectStore) in one transaction and resolves with the request's result once it is saved
+  async function run(storeName, mode, fn) {
+    const db = await open();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(storeName, mode);
+      const req = fn(tx.objectStore(storeName));
+      tx.oncomplete = () => resolve(req && "result" in req ? req.result : undefined);
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error || new Error("Storage is full"));
+    });
+  }
+
+  root.Store = {
+    ready: () => open().then(() => true),
+    all: () => run("expenses", "readonly", (s) => s.getAll()),
+    put: (e) => run("expenses", "readwrite", (s) => s.put(e)),
+    remove: (id) => run("expenses", "readwrite", (s) => s.delete(id)),
+    getPhoto: (id) => run("photos", "readonly", (s) => s.get(id)),
+    putPhoto: (id, blob) => run("photos", "readwrite", (s) => s.put(blob, id)),
+    removePhoto: (id) => run("photos", "readwrite", (s) => s.delete(id)),
+    getSettings: () => run("settings", "readonly", (s) => s.get("main")).then((v) => v || null),
+    putSettings: (v) => run("settings", "readwrite", (s) => s.put(v, "main")),
+    getValue: (k) => run("settings", "readonly", (s) => s.get(k)),          // small extras, e.g. date of last backup
+    putValue: (k, v) => run("settings", "readwrite", (s) => s.put(v, k)),
+    keepSafe: () => (navigator.storage && navigator.storage.persist ? navigator.storage.persist().catch(() => false) : Promise.resolve(false)),
+    newId: () => "e" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7)
+  };
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+/* ===== bill-reader.js ===== */
+/* bill-reader.js
+ * Reads a bill photo without any paid service:
+ *   1. Tesseract.js (free, runs inside the browser) turns the photo into text.
+ *   2. parseBill(text) picks out the total, GST, date, supplier, GST reg. no., reference and a likely category.
+ *
+ *   BillReader.read(imageBlob) -> Promise<{date, payee, desc, amount, gst, gstNo, ref, bill, category, rawText}>
+ *   BillReader.parseBill(text) -> same object (no photo needed; used for testing)
+ *
+ * The first read downloads the reader (about 5 MB) from the internet, so it needs a connection.
+ */
+(function (root) {
+  "use strict";
+  const TESSERACT_URL = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+  const r2 = (n) => Math.round((+n || 0) * 100) / 100;
+
+  // ---------- Text -> fields ----------
+  const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+  const pad = (n) => String(n).padStart(2, "0");
+  const moneyIn = (line) => (line.replace(/(\d),(\d{3})/g, "$1$2").match(/\d+\.\d{2}(?!\d)/g) || []).map(Number);
+
+  function validDate(y, m, d) {
+    if (y < 100) y += 2000;
+    if (m < 1 || m > 12 || d < 1 || d > 31 || y < 2015 || y > 2100) return "";
+    const iso = `${y}-${pad(m)}-${pad(d)}`;
+    const t = new Date(); t.setDate(t.getDate() + 2); // a bill can't be from the future
+    return new Date(y, m - 1, d) <= t ? iso : "";
+  }
+
+  function findDate(text) {
+    let m;
+    const iso = /\b(20\d{2})[\/\-.](\d{1,2})[\/\-.](\d{1,2})\b/g;           // 2026-12-03
+    while ((m = iso.exec(text))) { const v = validDate(+m[1], +m[2], +m[3]); if (v) return v; }
+    const named = /\b(\d{1,2})[\s\-]*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?[\s,\-]*(\d{2,4})\b/gi; // 03 Dec 2026
+    while ((m = named.exec(text))) { const v = validDate(+m[3], MONTHS[m[2].toLowerCase()], +m[1]); if (v) return v; }
+    const dmy = /\b(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})\b/g;          // 03/12/2026 – Singapore puts the day first
+    while ((m = dmy.exec(text))) { const v = validDate(+m[3], +m[2], +m[1]); if (v) return v; }
+    return "";
+  }
+
+  function findTotal(lines) {
+    const totalWord = /(grand\s*total|total\s*amount|nett?\s*total|amount\s*due|total\s*payable|total\s*sgd|\btotal\b|amount|\bsgd\b|s\$)/i;
+    const notTotal = /(sub\s*-?\s*total|change|rounding|discount|saving|\bgst\b|\btax\b|balance\s*b\/f|points)/i;
+    let best = 0;
+    for (const l of lines) if (totalWord.test(l) && !notTotal.test(l)) for (const v of moneyIn(l)) best = Math.max(best, v);
+    if (best) return best;
+    for (const l of lines) if (!/change|gst|tax|qty/i.test(l)) for (const v of moneyIn(l)) best = Math.max(best, v);
+    return best;
+  }
+
+  function findGst(lines, total) {
+    let gst = 0;
+    for (const l of lines) {
+      if (!/\bg\.?s\.?t\b|\btax\b/i.test(l) || /reg|registration/i.test(l)) continue;
+      const v = moneyIn(l).filter((x) => x > 0 && (!total || x <= total * 0.1));
+      if (v.length) gst = v[v.length - 1];
+    }
+    return gst;
+  }
+
+  function findGstNo(text) {
+    const m = /GST\s*(?:REG(?:ISTRATION)?)?\.?\s*(?:NO|NUMBER|#)?\.?\s*[:.]?\s*([0-9]{8,9}[A-Z]|[TSR]\d{2}[A-Z]{2}\d{4}[A-Z]|M[A-Z0-9]-?\d{7}-?[0-9A-Z])\b/i.exec(text);
+    return m ? m[1].toUpperCase() : "";
+  }
+
+  function findRef(lines) {
+    const re = /(?:tax\s*invoice|invoice|inv|receipt|rcpt|bill|ref|txn|transaction|order|cash\s*sales?)\s*(?:no|number|#)?\.?\s*[:#]?\s*([A-Z0-9][A-Z0-9\-\/]{3,})/i;
+    for (const l of lines) { const m = re.exec(l); if (m && /\d/.test(m[1])) return m[1]; }
+    return "";
+  }
+
+  function findPayee(lines, isPayment) {
+    if (isPayment) {
+      for (const l of lines) { const m = /^\s*to\s*[:\-]?\s+(.{3,})$/i.exec(l); if (m && /[a-z]{3}/i.test(m[1])) return m[1].trim(); }
+    }
+    const company = /(pte\.?\s*ltd|\bltd\b|\bllp\b|enterprise|trading|services|mart\b|restaurant|hardware|station|supermarket|electric|clinic|cafe)/i;
+    const head = lines.slice(0, 8);
+    const hit = head.find((l) => company.test(l));
+    if (hit) return hit.replace(/[^A-Za-z0-9&().,'\- ]/g, "").trim();
+    const plain = head.find((l) => /[a-z]{4}/i.test(l) && !/receipt|invoice|tax|welcome|thank|copy|date|tel|address/i.test(l));
+    return plain ? plain.replace(/[^A-Za-z0-9&().,'\- ]/g, "").trim() : "";
+  }
+
+  // A score per category: the one with the most keyword hits wins
+  const CATEGORY_WORDS = [
+    ["Vehicle – fuel", /diesel|petrol|\bfuel\b|shell|esso|\bspc\b|caltex|sinopec|pump/gi],
+    ["Meals & refreshments", /restaurant|\bcafe\b|coffee|\bfood\b|kitchen|nasi|briyani|biryani|kopi|eating|catering|kebab/gi],
+    ["Staff provisions & groceries", /supermarket|sheng siong|fairprice|ntuc|\bmart\b|grocer|provision|\brice\b|\beggs?\b|vegetable/gi],
+    ["Medical", /clinic|medical|pharmacy|polyclinic|commhealth|guardian|watsons/gi],
+    ["Tools & equipment", /\bdrill\b|drill bit|\btools?\b|cutter|tester|multimeter|screwdriver|ladder|hole saw|\bsaw\b|plier|spanner|printer/gi],
+    ["Project materials & supplies", /cable|\bwire\b|conduit|trunking|switch|socket|\bmcb\b|rccb|isolator|\bplug|anchor|\btape\b|\bled\b|fitting|electrical|saddle|\bbox\b|screw|mask/gi],
+    ["CPF contributions", /\bcpf\b/gi],
+    ["Foreign worker levy (MOM)", /\blevy\b|ministry of manpower|\bmom\b/gi],
+    ["Government fees (LTA)", /\blta\b|land transport/gi],
+    ["Tax payments (IRAS)", /\biras\b|inland revenue/gi],
+    ["Travel", /travel|airline|flight|\bgrab\b|taxi|comfortdelgro/gi],
+    ["Staff accommodation (rent)", /\brent(al)?\b|dormitory/gi]
+  ];
+  function guessCategory(text) {
+    let best = ["Other – purpose to confirm", 0];
+    for (const [cat, re] of CATEGORY_WORDS) { const n = (text.match(re) || []).length; if (n > best[1]) best = [cat, n]; }
+    return best[0];
+  }
+
+  // Item lines are the ones with words and a price; drop the line number, SKU code and "qty x price" part
+  function itemLines(lines) {
+    const skip = /total|gst|tax|change|cash|nets|paynow|visa|master|qty|thank|tel|fax|www|cashier|balance|rounding|discount|payment/i;
+    return lines.filter((l) => /[a-z]{3}/i.test(l) && moneyIn(l).length && !skip.test(l))
+      .map((l) => l.replace(/^\s*\d{1,3}\s+(\d{4,}\s+)?/, "").replace(/\s+\d+(\.\d+)?\s*[x@*]\s*\$?[\d.,]+.*$/i, "")
+        .replace(/\s+\$?\d+\.\d{2}\s*$/, "").replace(/[^A-Za-z0-9&().,'\-*"\/ ]/g, "").trim())
+      .filter((l) => l.length > 2).slice(0, 5).join(", ").slice(0, 160);
+  }
+
+  function parseBill(text) {
+    const lines = String(text || "").split(/\r?\n/).map((l) => l.replace(/\s+/g, " ").trim()).filter(Boolean);
+    const all = lines.join("\n");
+    const isPayment = /(paynow|fast\s*transfer|payment\s*submitted|you'?ve\s*sent|transfer\s*amount|funds?\s*transfer)/i.test(all) &&
+      !/(tax\s*invoice|receipt\s*no|cash\s*sales?|invoice\s*no|ref\s*no|cashier)/i.test(all);
+    const amount = r2(findTotal(lines));
+    let gst = r2(findGst(lines, amount)), gstMode = gst ? "manual" : "none";
+    if (!gst && amount && /incl(?:usive|\.)?\s*(?:of)?\s*(?:9%\s*)?gst|gst\s*(?:\(9%\)\s*)?incl/i.test(all)) { gst = r2((amount * 9) / 109); gstMode = "incl"; }
+    return {
+      date: findDate(all), payee: findPayee(lines, isPayment).slice(0, 120), desc: isPayment ? "" : itemLines(lines),
+      amount, gst, gstMode, gstNo: findGstNo(all), ref: findRef(lines).slice(0, 100),
+      bill: isPayment ? "payment" : "bill", category: guessCategory(all), rawText: all.slice(0, 4000)
+    };
+  }
+
+  // ---------- Photo -> text ----------
+  let workerPromise = null;
+  function loadScript(src) {
+    return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error("Could not load the bill reader. Check the internet connection.")); document.head.append(s); });
+  }
+  function getWorker() {
+    if (!workerPromise) {
+      workerPromise = (async () => {
+        if (!root.Tesseract) await loadScript(TESSERACT_URL);
+        return root.Tesseract.createWorker("eng");
+      })();
+      workerPromise.catch(() => { workerPromise = null; }); // allow a retry later
+    }
+    return workerPromise;
+  }
+
+  // Greyscale and resize: receipts read better that way, and it is faster
+  async function prepare(blob) {
+    try {
+      const bmp = await createImageBitmap(blob);
+      const k = Math.min(1, 2200 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      const g = c.getContext("2d");
+      g.filter = "grayscale(1) contrast(1.4)";
+      g.drawImage(bmp, 0, 0, c.width, c.height);
+      return c;
+    } catch { return blob; }
+  }
+
+  async function read(blob) {
+    const worker = await getWorker();
+    const { data } = await worker.recognize(await prepare(blob));
+    return parseBill(data.text);
+  }
+
+  root.BillReader = { read, parseBill, warmUp: () => getWorker().then(() => true, () => false) };
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+/* ===== offline-app.js ===== */
+/* offline-app.js – the ARASUTECH Expenses page, working on its own (no Claude, no server).
+ * Sections: 1 helpers · 2 state & loading · 3 rendering · 4 photos · 5 one-expense form
+ *           6 bulk upload · 7 Excel / CSV · 8 company details · 9 backup & restore · 10 start-up
+ * Uses: Store (store.js), BillReader (bill-reader.js), Claim + XlsxWriter (claim-workbook.js, xlsx-writer.js)
+ */
+{
+  "use strict";
+
+  /* ================= 1. Helpers ================= */
+  const { CATEGORIES, SOURCES, COMPANY_ACCOUNT, inputTax } = window.Claim;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const r2 = (n) => Math.round((+n || 0) * 100) / 100;
+  const money = (n) => (n < 0 ? "−" : "") + "S$" + Math.abs(n).toLocaleString("en-SG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const pad = (n) => String(n).padStart(2, "0");
+  const today = () => { const d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
+  const addM = (m, k) => { let y = +m.slice(0, 4), mo = +m.slice(5) + k; while (mo < 1) { mo += 12; y--; } while (mo > 12) { mo -= 12; y++; } return y + "-" + pad(mo); };
+  const mName = (m) => new Date(+m.slice(0, 4), +m.slice(5) - 1, 1).toLocaleString("en-SG", { month: "long", year: "numeric" });
+  const mShort = (m) => new Date(+m.slice(0, 4), +m.slice(5) - 1, 1).toLocaleString("en-SG", { month: "short" });
+  const mShortY = (m) => mShort(m) + " " + m.slice(0, 4);
+  const sum = (a) => r2(a.reduce((s, r) => s + (+r.amount || 0), 0));
+  const gstSum = (a) => r2(a.reduce((s, r) => s + (+r.gst || 0), 0));
+  const pct = (a, b) => (b ? Math.round(((a - b) / b) * 100) : null);
+  const chg = (a, b) => {
+    if (!a && !b) return '<span class="chg">no change</span>';
+    if (!b) return '<span class="chg up">new</span>';
+    const d = r2(a - b), up = d > 0;
+    return `<span class="chg ${up ? "up" : "dn"}">${up ? "▲" : "▼"} ${Math.abs(pct(a, b))}% (${money(Math.abs(d))})</span>`;
+  };
+  const show = (id) => { $(id).hidden = false; };
+  const hide = (id) => { $(id).hidden = true; };
+  const setState = (t) => { $("state").hidden = !t; $("state").textContent = t || ""; };
+  const setMsg = (id, text, good) => { $(id).style.color = good ? "var(--teal)" : ""; $(id).textContent = text; };
+
+  // Saves a file to the phone or computer (Downloads folder, or the share sheet on iPhone)
+  function saveFile(name, blob) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  }
+
+  const DEFAULT_SETTINGS = {
+    company: "ARASUTECH SOLUTION PTE. LTD.", uen: "201611406D", gstReg: "unknown",
+    address: "13 Lorong 8 Toa Payoh, #05-06 Braddell Tech, Singapore 319261",
+    claimant: "Thirunavukkarasu Vinayaga Meyyarasu", approver: ""
+  };
+
+  /* ================= 2. State & loading ================= */
+  let rows = [], settings = { ...DEFAULT_SETTINGS }, lastBackup = null, storageOk = true;
+  let month = today().slice(0, 7), query = "", reviewMode = false;
+  let editId = null, editFile = null, editHasPhoto = false, delArmed = false;
+  let bulkFiles = [], bulkBusy = false;
+
+  const inMonth = (m) => rows.filter((r) => (r.date || "").slice(0, 7) === m);
+  const byCat = (a) => { const o = {}; for (const r of a) { const k = r.category || "Other – purpose to confirm"; o[k] = (o[k] || 0) + (+r.amount || 0); } return o; };
+
+  async function reload() {
+    rows = await Store.all();
+    render();
+  }
+
+  /* ================= 3. Rendering ================= */
+  function renderHead() {
+    const now = inMonth(month), prv = inMonth(addM(month, -1)), T = sum(now), P = sum(prv);
+    const live = month === today().slice(0, 7), day = +today().slice(8);
+    $("mLbl").textContent = mName(month);
+    $("lgNow").textContent = mShort(month); $("lgPrv").textContent = mShort(addM(month, -1));
+    $("coName").textContent = (settings.company || "Company") + " · Expenses";
+
+    if (!rows.length) {
+      $("head").textContent = "No expenses yet";
+      $("lede").textContent = "Upload bill photos or add an expense by hand. If you have a backup file, use Backup / restore to load it.";
+    } else {
+      const p = pct(T, P);
+      $("head").textContent = `${mName(month)}${live ? " so far" : ""}: ${money(T)}` + (p === null ? "" : `, ${p >= 0 ? "up" : "down"} ${Math.abs(p)}% on ${mShort(addM(month, -1))}`);
+      let l = `${now.length} expenses recorded.`;
+      if (live) l += ` The month is still running (day ${day}). By the same day last month you had spent ${money(sum(prv.filter((r) => +r.date.slice(8) <= day)))}.`;
+      $("lede").textContent = l;
+    }
+    const g = gstSum(now), claim = r2(now.reduce((s, r) => s + inputTax(r, settings).amount, 0));
+    const re = sum(now.filter((r) => r.paidFrom !== COMPANY_ACCOUNT)), rp = sum(prv.filter((r) => r.paidFrom !== COMPANY_ACCOUNT));
+    const nb = now.filter((r) => r.bill !== "bill");
+    const claimTxt = settings.gstReg === "yes" ? `${money(claim)} claimable` : settings.gstReg === "no" ? "Not claimable – not GST-registered" : "Claimable only if GST-registered";
+    $("kpis").innerHTML = [
+      ["Total spent", money(T), chg(T, P) + " vs last month"],
+      ["GST on bills", money(g), `<span class="chg" style="white-space:normal">${esc(claimTxt)}</span>`],
+      ["To reimburse claimant", money(re), chg(re, rp)],
+      ["Without a tax invoice / receipt", `${nb.length} of ${now.length}`, `<span class="chg" style="white-space:normal">${money(sum(nb))} to collect</span>`]
+    ].map((k) => `<div class="kpi"><span>${k[0]}</span><b>${k[1]}</b>${k[2]}</div>`).join("");
+
+    const toCheck = rows.filter((r) => r.review).length;
+    $("reviewBar").hidden = !toCheck;
+    $("reviewTxt").textContent = toCheck === 1 ? "1 uploaded bill needs checking before it counts as final." : `${toCheck} uploaded bills need checking before they count as final.`;
+    $("reviewGo").textContent = reviewMode ? "Show all entries" : "Show them";
+
+    const days = lastBackup ? Math.floor((Date.now() - lastBackup) / 86400000) : null;
+    $("backupBar").hidden = !rows.length || (days !== null && days < 30);
+    $("backupTxt").textContent = days === null ? "These records are only on this device and have never been backed up." : `Last backup was ${days} days ago.`;
+  }
+
+  const svg = $("mchart");
+  function drawChart() {
+    const W = svg.clientWidth, H = svg.clientHeight;
+    if (!W || !H) return;
+    const ms = []; for (let i = 11; i >= 0; i--) ms.push(addM(month, -i));
+    const v = ms.map((m) => sum(inMonth(m)));
+    const raw = Math.max(1, ...v) * 1.1, e = 10 ** Math.floor(Math.log10(raw / 4));
+    const step = [1, 2, 2.5, 5, 10].map((k) => k * e).find((k) => k * 4 >= raw), mx = step * 4;
+    const L = W < 520 ? 8 : 56, R = 8, T = 24, B = 30, cw = (W - L - R) / 12, bw = Math.min(46, cw * 0.64);
+    const short = (n) => (n >= 1000 ? +(n / 1000).toFixed(n >= 10000 ? 0 : 1) + "k" : Math.round(n));
+    let s = "";
+    if (W >= 520) for (let i = 0; i <= 4; i++) {
+      const y = T + (H - T - B) * (1 - i / 4);
+      s += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L - 6}" y="${y + 4}" text-anchor="end" font-size="12" fill="var(--mut)">${short(step * i)}</text>`;
+    }
+    ms.forEach((m, i) => {
+      const h = ((H - T - B) * v[i]) / mx, x = L + cw * i + (cw - bw) / 2, y = H - B - h, sel = m === month;
+      s += `<g data-m="${m}" style="cursor:pointer"><rect x="${L + cw * i}" y="${T}" width="${cw}" height="${H - T - B}" fill="transparent"/>`;
+      s += `<rect x="${x}" y="${y}" width="${bw}" height="${Math.max(h, v[i] ? 1 : 0)}" rx="2" fill="${sel ? "var(--cl)" : "var(--tl)"}"/>`;
+      s += `<text x="${x + bw / 2}" y="${H - 10}" text-anchor="middle" font-size="12" fill="${sel ? "var(--ink)" : "var(--mut)"}" font-weight="${sel ? 700 : 400}">${W < 420 ? mShort(m).slice(0, 1) : mShort(m)}</text>`;
+      if (v[i] && (sel || W >= 760)) s += `<text x="${x + bw / 2}" y="${y - 6}" text-anchor="middle" font-size="${sel ? 13 : 11}" font-weight="${sel ? 700 : 400}" fill="${sel ? "var(--cl)" : "var(--mut)"}">${short(v[i])}</text>`;
+      s += "</g>";
+    });
+    svg.innerHTML = s;
+  }
+  const chartObserver = new ResizeObserver(drawChart);
+  chartObserver.observe(svg);
+  svg.addEventListener("click", (e) => { const g = e.target.closest("g[data-m]"); if (g) { month = g.dataset.m; reviewMode = false; render(); } });
+
+  function renderCats() {
+    const a = byCat(inMonth(month)), b = byCat(inMonth(addM(month, -1)));
+    const keys = [...new Set([...Object.keys(a), ...Object.keys(b)])].sort((x, y) => (a[y] || 0) - (a[x] || 0) || (b[y] || 0) - (b[x] || 0));
+    const mx = Math.max(1, ...keys.map((k) => Math.max(a[k] || 0, b[k] || 0)));
+    $("cats").innerHTML = keys.length ? keys.map((k) => `<div class="crow"><div class="cn">${esc(k)}</div><div class="cb"><i class="now" style="width:${((a[k] || 0) / mx) * 100}%"></i><i class="prv" style="width:${((b[k] || 0) / mx) * 100}%"></i></div><div class="cv"><b>${money(r2(a[k] || 0))}</b><br>${chg(a[k] || 0, b[k] || 0)}</div></div>`).join("") : '<p class="mut">No expenses in these two months.</p>';
+
+    const d = keys.map((k) => [k, r2((a[k] || 0) - (b[k] || 0))]);
+    const ups = d.filter((x) => x[1] > 0).sort((x, y) => y[1] - x[1]).slice(0, 4);
+    const dns = d.filter((x) => x[1] < 0).sort((x, y) => x[1] - y[1]).slice(0, 4);
+    const li = (x, c) => `<li><span>${esc(x[0])}</span><span class="chg ${c}">${x[1] > 0 ? "+" : "−"}${money(Math.abs(x[1]))}</span></li>`;
+    $("ups").innerHTML = ups.map((x) => li(x, "up")).join("") || '<li class="mut">Nothing went up</li>';
+    $("dns").innerHTML = dns.map((x) => li(x, "dn")).join("") || '<li class="mut">Nothing came down</li>';
+
+    const now = inMonth(month), T = sum(now) || 1;
+    $("srcs").innerHTML = SOURCES.map((s) => { const v = sum(now.filter((r) => r.paidFrom === s)); return `<div class="src"><span>${esc(s)}</span><b>${money(v)}</b></div><div class="meter"><i style="width:${(v / T) * 100}%"></i></div>`; }).join("");
+    const top = [...now].sort((x, y) => y.amount - x.amount).slice(0, 6);
+    $("topx").innerHTML = top.map((r) => `<li><span>${esc(r.payee)}<br><span class="small mut">${esc(r.date)} · ${esc(r.category)}</span></span><b style="white-space:nowrap">${money(+r.amount)}</b></li>`).join("") || '<li class="mut">No expenses this month</li>';
+  }
+
+  function renderReport() {
+    const pm = addM(month, -1), now = inMonth(month), prv = inMonth(pm), T = sum(now), P = sum(prv);
+    if (!now.length) { $("report").innerHTML = `<p class="mut">Nothing recorded for ${esc(mName(month))} yet.</p>`; return; }
+    const a = byCat(now), b = byCat(prv), keys = Object.keys(a).sort((x, y) => a[y] - a[x]);
+    const d = [...new Set([...keys, ...Object.keys(b)])].map((k) => [k, r2((a[k] || 0) - (b[k] || 0))]);
+    const up = d.filter((x) => x[1] > 0).sort((x, y) => y[1] - x[1])[0], dn = d.filter((x) => x[1] < 0).sort((x, y) => x[1] - y[1])[0];
+    const live = month === today().slice(0, 7), p = [];
+    p.push(`<b>Total.</b> ${live ? "So far in" : "In"} ${esc(mName(month))} the company spent <b>${money(T)}</b> on ${now.length} items` +
+      (P ? `, against ${money(P)} in ${esc(mName(pm))} (${T >= P ? "up" : "down"} ${money(Math.abs(r2(T - P)))}, ${Math.abs(pct(T, P))}%).` : ". There is nothing recorded for the month before to compare with.") +
+      (live ? " The month is not over, so the total will rise." : ""));
+    p.push(`<b>Where the money went.</b> The largest costs were ${keys.slice(0, 3).map((k) => `${esc(k)} (${money(r2(a[k]))}, ${Math.round((a[k] / T) * 100)}%)`).join(", ")}.`);
+    if (up || dn) p.push("<b>Changes.</b> " + (up ? `The biggest increase was ${esc(up[0])}, up ${money(up[1])}. ` : "") + (dn ? `The biggest saving was ${esc(dn[0])}, down ${money(-dn[1])}.` : ""));
+    const nb = now.filter((r) => r.bill === "none"), po = now.filter((r) => r.bill === "payment");
+    p.push(`<b>Bills.</b> ${now.length - nb.length - po.length} of ${now.length} items have a tax invoice or receipt, ${po.length} have only a payment screenshot (${money(sum(po))})` +
+      (nb.length ? `, and ${nb.length} have no bill at all (${money(sum(nb))}).` : ".") + ` GST shown on bills: ${money(gstSum(now))}.`);
+    const re = sum(now.filter((r) => r.paidFrom !== COMPANY_ACCOUNT));
+    p.push(`<b>Reimbursement.</b> ${money(re)} was paid personally and is due back to the claimant; ${money(r2(T - re))} was paid from the company account.`);
+    const tc = now.filter((r) => /purpose to confirm/.test(r.category || "")), rv = now.filter((r) => r.review);
+    if (tc.length || rv.length) p.push("<b>To check.</b> " + (tc.length ? `${tc.length} items (${money(sum(tc))}) still need their purpose confirmed. ` : "") + (rv.length ? `${rv.length} uploaded bills have not been checked yet.` : ""));
+    $("report").innerHTML = p.map((x) => `<p>${x}</p>`).join("");
+  }
+
+  function renderTable() {
+    const s = query.toLowerCase();
+    const base = reviewMode ? rows.filter((r) => r.review) : inMonth(month);
+    const list = base.filter((r) => !s || [r.payee, r.desc, r.category, r.ref, r.remarks, r.paidFrom].join(" ").toLowerCase().includes(s))
+      .sort((x, y) => (y.date || "").localeCompare(x.date || "") || (y.at || 0) - (x.at || 0));
+    $("entTitle").textContent = reviewMode ? "Uploaded bills to check" : "Entries – " + mName(month);
+    const tags = { bill: ["Tax invoice / receipt", "ok"], payment: ["Payment only", ""], none: ["No bill", "no"] };
+    $("tb").innerHTML = list.map((r) => {
+      const t = tags[r.bill] || tags.none;
+      const view = r.hasPhoto ? ` <button class="lnk" data-photo="${esc(r._id)}">view</button>` : "";
+      return `<tr><td style="white-space:nowrap">${esc(r.date)}</td>` +
+        `<td><b>${esc(r.payee)}</b>${r.desc ? `<br><span class="small mut">${esc(r.desc)}</span>` : ""}</td>` +
+        `<td class="small">${esc(r.category)}</td><td class="n">${money(+r.amount || 0)}</td>` +
+        `<td class="n">${+r.gst ? money(+r.gst) : "–"}</td><td class="small">${esc(r.paidFrom)}</td>` +
+        `<td>${r.review ? '<span class="tag chk">Check</span>' : ""}<span class="tag ${t[1]}">${t[0]}</span>${view}</td>` +
+        `<td><button class="lnk" data-e="${esc(r._id)}">${r.review ? "Check" : "Edit"}</button></td></tr>`;
+    }).join("") || `<tr><td colspan="8" class="mut">${s ? "No entries match your search." : "No entries here."}</td></tr>`;
+    $("tf").innerHTML = list.length ? `<tr><td></td><td>Total (${list.length})</td><td></td><td class="n">${money(sum(list))}</td><td class="n">${money(gstSum(list))}</td><td></td><td></td><td></td></tr>` : "";
+  }
+
+  function render() { renderHead(); drawChart(); renderCats(); renderReport(); renderTable(); }
+
+  $("tb").addEventListener("click", (e) => {
+    const ed = e.target.closest("[data-e]"); if (ed) { openForm(rows.find((r) => r._id === ed.dataset.e)); return; }
+    const ph = e.target.closest("[data-photo]"); if (ph) openPhoto(ph.dataset.photo);
+  });
+  $("q").addEventListener("input", (e) => { query = e.target.value; renderTable(); });
+  $("prev").onclick = () => { month = addM(month, -1); reviewMode = false; render(); };
+  $("next").onclick = () => { month = addM(month, 1); reviewMode = false; render(); };
+  $("reviewGo").onclick = () => { reviewMode = !reviewMode; render(); if (reviewMode) $("entTitle").scrollIntoView({ behavior: "smooth" }); };
+
+  // Dialogs: any [data-close] button, a tap on the dark backdrop, or Escape closes them
+  document.querySelectorAll(".ov").forEach((ov) => {
+    ov.addEventListener("click", (e) => {
+      if (ov.id === "upOv" && bulkBusy) return; // keep the upload panel open while bills are being added
+      if (e.target === ov || e.target.closest("[data-close]")) ov.hidden = true;
+    });
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.querySelectorAll(".ov").forEach((o) => { if (o.id !== "upOv" || !bulkBusy) o.hidden = true; }); });
+
+  /* ================= 4. Photos ================= */
+  // Store photos as JPEGs no larger than 2000px: still clear to read, much smaller than phone originals
+  async function compress(file) {
+    if (!file.type.startsWith("image/")) return file; // PDFs are kept as they are
+    try {
+      const bmp = await createImageBitmap(file);
+      const k = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+      return await new Promise((res) => c.toBlob((b) => res(b || file), "image/jpeg", 0.82));
+    } catch { return file; } // e.g. a format the browser can't draw: keep the original
+  }
+  async function openPhoto(id) {
+    const blob = await Store.getPhoto(id).catch(() => null);
+    if (!blob) { setState("That bill photo isn't on this device."); return; }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.target = "_blank"; a.rel = "noopener";
+    document.body.append(a); a.click(); a.remove();
+  }
+  const isDuplicate = (d) => rows.some((r) => r._id !== d._id && r.date === d.date && r2(r.amount) === r2(d.amount) && d.amount > 0 &&
+    (r.payee || "").toLowerCase().slice(0, 6) === (d.payee || "").toLowerCase().slice(0, 6));
+
+  /* ================= 5. One expense: add / edit ================= */
+  $("fCat").innerHTML = CATEGORIES.map((c) => `<option>${esc(c)}</option>`).join("");
+  $("fSrc").innerHTML = $("bulkSrc").innerHTML = SOURCES.map((c) => `<option>${esc(c)}</option>`).join("");
+
+  function calcForm() {
+    const amt = r2($("fAmt").value), mode = $("fGstMode").value;
+    $("gstWrap").hidden = mode !== "manual";
+    const g = mode === "incl" ? r2((amt * 9) / 109) : mode === "manual" ? r2($("fGst").value) : 0;
+    $("calc").innerHTML = `<span>GST <b>${money(g)}</b></span><span>Before GST <b>${money(r2(amt - g))}</b></span>` +
+      `<span>Reimburse claimant? <b>${$("fSrc").value === COMPANY_ACCOUNT ? "No – company paid" : "Yes"}</b></span>`;
+    return g;
+  }
+  ["fAmt", "fGstMode", "fGst", "fSrc"].forEach((id) => $(id).addEventListener("input", calcForm));
+
+  const setBill = (v) => document.querySelectorAll("input[name=bill]").forEach((r) => { r.checked = r.value === v; });
+  function showAttached() {
+    const p = $("prev2");
+    if (editFile) {
+      if (editFile.type.startsWith("image/")) { p.innerHTML = ""; const img = document.createElement("img"); img.src = URL.createObjectURL(editFile); p.append(img); }
+      else p.textContent = editFile.name;
+    } else if (editHasPhoto) p.innerHTML = `Bill attached · <button type="button" class="lnk" data-photo-form>view</button>`;
+    else p.textContent = "No bill attached";
+    $("readBill").hidden = !(editFile && editFile.type.startsWith("image/"));
+  }
+  $("prev2").addEventListener("click", (e) => { if (e.target.closest("[data-photo-form]")) openPhoto(editId); });
+
+  function openForm(r) {
+    editId = r ? r._id : null; editFile = null; editHasPhoto = !!r?.hasPhoto; delArmed = false;
+    setMsg("msg", "");
+    $("dTitle").textContent = r ? (r.review ? "Check uploaded bill" : "Edit expense") : "Add expense";
+    $("fDate").value = r?.date || today(); $("fCat").value = r?.category || CATEGORIES[0];
+    $("fPayee").value = r?.payee || ""; $("fDesc").value = r?.desc || "";
+    $("fAmt").value = r ? r.amount : ""; $("fGstMode").value = r ? (r.gstMode || (+r.gst ? "manual" : "none")) : "incl";
+    $("fGst").value = r?.gst || ""; $("fSrc").value = r?.paidFrom || COMPANY_ACCOUNT;
+    setBill(r?.bill || "bill"); $("fRef").value = r?.ref || ""; $("fGstNo").value = r?.gstNo || ""; $("fRem").value = r?.remarks || "";
+    $("del").hidden = !r; $("del").textContent = "Delete";
+    $("payees").innerHTML = [...new Set(rows.map((x) => x.payee).filter(Boolean))].slice(0, 300).map((p) => `<option value="${esc(p)}">`).join("");
+    $("save").textContent = r?.review ? "Confirm and save" : "Save";
+    showAttached(); calcForm(); show("ov"); $("fPayee").focus();
+  }
+  $("add").onclick = () => openForm(null);
+  $("file").addEventListener("change", (e) => { editFile = e.target.files[0] || null; if (editFile) setBill("bill"); showAttached(); });
+
+  function fillForm(v) {
+    if (v.date) $("fDate").value = v.date;
+    if (v.payee) $("fPayee").value = v.payee;
+    if (v.desc) $("fDesc").value = v.desc;
+    if (v.amount) $("fAmt").value = v.amount;
+    $("fGstMode").value = v.gstMode || (v.gst ? "manual" : "none"); if (v.gst) $("fGst").value = v.gst;
+    if (v.ref) $("fRef").value = v.ref;
+    if (v.gstNo) $("fGstNo").value = v.gstNo;
+    $("fCat").value = v.category; setBill(v.bill); calcForm();
+  }
+  $("readBill").onclick = async () => {
+    const b = $("readBill"); b.disabled = true; b.textContent = "Reading… (first time takes a minute)"; setMsg("msg", "");
+    try {
+      fillForm(await BillReader.read(editFile));
+      setMsg("msg", "Filled in from the bill. Please check each field – the free reader can misread faded print.", true);
+    } catch (err) { setMsg("msg", (err && err.message && /internet/.test(err.message)) ? err.message : "Could not read the bill. Please type the details."); }
+    b.disabled = false; b.textContent = "Read bill";
+  };
+
+  $("frm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const amt = r2($("fAmt").value);
+    if (!$("fDate").value || !$("fPayee").value.trim() || !(amt > 0)) { setMsg("msg", "Date, payee and an amount above zero are needed."); return; }
+    const sv = $("save"), label = sv.textContent; sv.disabled = true; sv.textContent = "Saving…";
+    try {
+      const id = editId || Store.newId(), old = rows.find((r) => r._id === editId);
+      let hasPhoto = editHasPhoto;
+      if (editFile) { await Store.putPhoto(id, await compress(editFile)); hasPhoto = true; }
+      await Store.put({
+        _id: id, date: $("fDate").value, payee: $("fPayee").value.trim(), desc: $("fDesc").value.trim(), category: $("fCat").value,
+        amount: amt, gst: calcForm(), gstMode: $("fGstMode").value, paidFrom: $("fSrc").value,
+        bill: document.querySelector("input[name=bill]:checked").value, ref: $("fRef").value.trim(), gstNo: $("fGstNo").value.trim(),
+        remarks: $("fRem").value.trim(), hasPhoto, review: false, at: old?.at || Date.now(), edited: editId ? Date.now() : null
+      });
+      if (!reviewMode) month = $("fDate").value.slice(0, 7);
+      hide("ov"); await reload();
+    } catch { setMsg("msg", "Could not save – the device may be out of storage space."); }
+    sv.disabled = false; sv.textContent = label;
+  });
+
+  $("del").onclick = async () => {
+    if (!delArmed) { delArmed = true; $("del").textContent = "Tap again to delete"; return; }
+    try { await Store.remove(editId); await Store.removePhoto(editId); hide("ov"); await reload(); } catch { setMsg("msg", "Could not delete."); }
+  };
+
+  /* ================= 6. Bulk upload of bill photos ================= */
+  function openBulk() {
+    bulkFiles = []; $("plist").innerHTML = ""; setMsg("upMsg", "");
+    $("bulkDate").value = today(); $("upStart").disabled = true; $("upStart").hidden = false; $("bulkFiles").value = "";
+    $("upHint").textContent = "Choose one or more photos of bills, receipts or payment screenshots. Each photo is read by the free bill reader (needs internet; the first time it downloads about 5 MB) and added as an expense marked “Check”. Open each one to confirm the figures.";
+    show("upOv");
+  }
+  function setBulkFiles(list) {
+    bulkFiles = [...list].filter((f) => f.type.startsWith("image/") || f.type === "application/pdf").slice(0, 40);
+    $("plist").innerHTML = bulkFiles.map((f, i) => `<li><span>${esc(f.name)}</span><span class="st" id="ps${i}">Ready</span></li>`).join("");
+    $("upStart").disabled = !bulkFiles.length;
+    setMsg("upMsg", list.length > bulkFiles.length ? "Only photos and PDFs are added, at most 40 at a time." : "");
+  }
+  $("upBtn").onclick = openBulk;
+  $("bulkFiles").addEventListener("change", (e) => setBulkFiles(e.target.files));
+  const dz = $("dropZone");
+  dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("on"); });
+  dz.addEventListener("dragleave", () => dz.classList.remove("on"));
+  dz.addEventListener("drop", (e) => { e.preventDefault(); dz.classList.remove("on"); setBulkFiles(e.dataTransfer.files); });
+
+  $("upStart").onclick = async () => {
+    bulkBusy = true; $("upStart").disabled = true; $("upClose").disabled = true;
+    const src = $("bulkSrc").value, fallbackDate = $("bulkDate").value || today();
+    let added = 0, needType = 0, readerDown = false, lastMonth = null;
+    for (let i = 0; i < bulkFiles.length; i++) {
+      const f = bulkFiles[i], st = $("ps" + i);
+      try {
+        const id = Store.newId();
+        st.textContent = "Saving photo…";
+        await Store.putPhoto(id, await compress(f));
+        let v = { date: "", payee: "", desc: "", amount: 0, gst: 0, gstMode: "none", gstNo: "", ref: "", bill: "bill", category: "Other – purpose to confirm" };
+        if (f.type.startsWith("image/") && !readerDown) {
+          st.textContent = i === 0 ? "Reading… (first time takes a minute)" : "Reading…";
+          try { v = await BillReader.read(f); } catch (err) { if (err && /internet/.test(err.message || "")) readerDown = true; }
+        }
+        const d = {
+          _id: id, date: v.date || fallbackDate, payee: v.payee || f.name.replace(/\.[^.]+$/, ""), desc: v.desc, category: v.category,
+          amount: v.amount, gst: v.gst, gstMode: v.gstMode, paidFrom: src, bill: v.bill, ref: v.ref, gstNo: v.gstNo,
+          remarks: "", hasPhoto: true, review: true, at: Date.now(), edited: null
+        };
+        if (isDuplicate(d)) d.remarks = "Possible duplicate – an entry with the same date, payee and amount exists";
+        await Store.put(d); rows.push(d);
+        added++; if (!d.amount) needType++; lastMonth = d.date.slice(0, 7);
+        st.className = "st ok"; st.textContent = d.amount ? `Added – ${money(d.amount)}${d.remarks ? " (possible duplicate)" : ""}` : "Added – amount needed";
+      } catch {
+        st.className = "st er"; st.textContent = "Failed – storage full?";
+      }
+    }
+    bulkBusy = false; $("upClose").disabled = false; $("upStart").hidden = true;
+    setMsg("upMsg", `${added} of ${bulkFiles.length} added and marked “Check”.` + (needType ? ` ${needType} need the amount typed in.` : "") +
+      (readerDown ? " The bill reader couldn't load (no internet), so those photos were saved without reading." : "") + " Use “Show them” at the top to confirm each one.", true);
+    if (lastMonth) { month = lastMonth; reviewMode = true; }
+    await reload();
+  };
+
+  /* ================= 7. Excel / CSV download ================= */
+  function periods() {
+    const m = month, y = m.slice(0, 4), allMonths = [...new Set(rows.map((r) => (r.date || "").slice(0, 7)).filter(Boolean))].sort();
+    const range = (a, b) => { const out = []; for (let x = a; x <= b; x = addM(x, 1)) out.push(x); return out; };
+    return [
+      { id: "m", label: mName(m), months: [m] },
+      { id: "q", label: `Last 3 months (${mShortY(addM(m, -2))} – ${mShortY(m)})`, months: range(addM(m, -2), m) },
+      { id: "y", label: `Year ${y} to date (Jan – ${mShort(m)})`, months: range(y + "-01", m) },
+      { id: "a", label: "All records", months: allMonths, noPrev: true }
+    ];
+  }
+  $("xlsBtn").onclick = () => {
+    setMsg("xlMsg", "");
+    $("xlPeriods").innerHTML = periods().map((p, i) => `<label><input type="radio" name="per" value="${p.id}"${i ? "" : " checked"}>${esc(p.label)}</label>`).join("");
+    show("xlOv");
+  };
+  function chosenPeriod() {
+    const id = (document.querySelector("input[name=per]:checked") || {}).value || "m";
+    const p = periods().find((x) => x.id === id);
+    const set = new Set(p.months), list = rows.filter((r) => set.has((r.date || "").slice(0, 7)));
+    const prevMonths = p.noPrev ? [] : p.months.map((x) => addM(x, -p.months.length));
+    const pset = new Set(prevMonths), prev = rows.filter((r) => pset.has((r.date || "").slice(0, 7)));
+    const span = (ms) => (!ms.length ? "–" : ms.length === 1 ? mShortY(ms[0]) : `${mShortY(ms[0])} – ${mShortY(ms[ms.length - 1])}`);
+    return { list, prev, label: span(p.months), prevLabel: prevMonths.length ? span(prevMonths) : "–", file: span(p.months).replace(/ – /g, " to ") };
+  }
+  $("xlGo").onclick = () => {
+    const p = chosenPeriod();
+    if (!p.list.length) { setMsg("xlMsg", "There are no expenses in that period."); return; }
+    const bytes = window.Claim.workbook({ rows: p.list, prevRows: p.prev, allRows: rows, label: p.label, prevLabel: p.prevLabel, settings, today: today() });
+    const co = (settings.company || "Company").split(" ")[0];
+    saveFile(`${co} Expense Claim ${p.file}.xlsx`, new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+    const unchecked = p.list.filter((r) => r.review).length;
+    setMsg("xlMsg", "Excel file saved to your downloads." + (unchecked ? ` Note: ${unchecked} uploaded bill${unchecked === 1 ? " is" : "s are"} not checked yet.` : ""), true);
+  };
+  $("csvGo").onclick = () => {
+    const p = chosenPeriod();
+    if (!p.list.length) { setMsg("xlMsg", "There are no expenses in that period."); return; }
+    const h = ["Date", "Supplier / payee", "Supplier GST reg no", "Invoice / receipt no", "Description", "Category", "Amount before GST (S$)", "GST (S$)", "Total (S$)", "Paid from", "Reimburse?", "Document", "Input tax claimable?", "Remarks"];
+    const c = (v) => { v = String(v ?? ""); if (/^[=+\-@]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    const lines = [h, ...[...p.list].sort((x, y) => (x.date || "").localeCompare(y.date || "")).map((r) => [r.date, r.payee, r.gstNo, r.ref, r.desc, r.category,
+      r2(r.amount - (+r.gst || 0)).toFixed(2), r2(r.gst).toFixed(2), r2(r.amount).toFixed(2), r.paidFrom,
+      r.paidFrom === COMPANY_ACCOUNT ? "No" : "Yes", window.Claim.DOC_LABEL[r.bill] || "No bill", inputTax(r, settings).label, r.remarks])].map((x) => x.map(c).join(","));
+    saveFile(`Expenses ${p.file}.csv`, new Blob(["﻿" + lines.join("\n")], { type: "text/csv" }));
+    setMsg("xlMsg", "CSV file saved to your downloads.", true);
+  };
+
+  /* ================= 8. Company details ================= */
+  $("setBtn").onclick = () => {
+    $("sCo").value = settings.company || ""; $("sUen").value = settings.uen || ""; $("sGst").value = settings.gstReg || "unknown";
+    $("sAddr").value = settings.address || ""; $("sClaim").value = settings.claimant || ""; $("sAppr").value = settings.approver || "";
+    setMsg("stMsg", ""); show("stOv");
+  };
+  $("stFrm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const d = { company: $("sCo").value.trim(), uen: $("sUen").value.trim(), gstReg: $("sGst").value, address: $("sAddr").value.trim(),
+      claimant: $("sClaim").value.trim(), approver: $("sAppr").value.trim() };
+    try { await Store.putSettings(d); settings = d; hide("stOv"); render(); } catch { setMsg("stMsg", "Could not save."); }
+  });
+
+  /* ================= 9. Backup & restore ================= */
+  // Backup file format (also written by the online site): { app:"arasutech-expenses", version:1, exported, settings, entries:[{...expense, photo:"data:..."}] }
+  const blobToDataUrl = (b) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); });
+  async function dataUrlToBlob(u) {
+    const m = /^data:([^;,]+)?(;base64)?,(.*)$/s.exec(u || "");
+    if (!m) return null;
+    const bin = m[2] ? atob(m[3]) : decodeURIComponent(m[3]), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: m[1] || "application/octet-stream" });
+  }
+  function showBackupInfo() {
+    const photos = rows.filter((r) => r.hasPhoto).length;
+    $("bkInfo").textContent = `On this device: ${rows.length} expenses, ${photos} bill photos. ` +
+      (lastBackup ? `Last backup: ${new Date(lastBackup).toLocaleDateString("en-SG")}.` : "No backup saved yet.");
+  }
+  $("bkBtn").onclick = () => { setMsg("bkMsg", ""); showBackupInfo(); show("bkOv"); };
+  $("backupGo").onclick = () => $("bkBtn").click();
+
+  $("bkSave").onclick = async () => {
+    const btn = $("bkSave"); btn.disabled = true; btn.textContent = "Preparing…";
+    try {
+      const withPhotos = $("bkPhotos").checked, entries = [];
+      for (const r of rows) {
+        const e = { ...r };
+        if (withPhotos && r.hasPhoto) { const b = await Store.getPhoto(r._id); if (b) e.photo = await blobToDataUrl(b); }
+        entries.push(e);
+      }
+      const data = { app: "arasutech-expenses", version: 1, exported: new Date().toISOString(), settings, entries };
+      saveFile(`Arasutech expenses backup ${today()}.json`, new Blob([JSON.stringify(data)], { type: "application/json" }));
+      lastBackup = Date.now(); await Store.putValue("lastBackup", lastBackup);
+      setMsg("bkMsg", "Backup file saved to your downloads. Keep a copy somewhere safe, such as Google Drive.", true);
+      showBackupInfo(); render();
+    } catch { setMsg("bkMsg", "Could not make the backup file."); }
+    btn.disabled = false; btn.textContent = "Save backup file";
+  };
+
+  $("bkFile").addEventListener("change", async (e) => {
+    const f = e.target.files[0]; e.target.value = "";
+    if (!f) return;
+    setMsg("bkMsg", "Restoring…", true);
+    try {
+      const data = JSON.parse(await f.text());
+      if (!data || data.app !== "arasutech-expenses" || !Array.isArray(data.entries)) throw new Error("not a backup");
+      const have = new Map(rows.map((r) => [r._id, r]));
+      let added = 0, updated = 0, kept = 0;
+      for (const raw of data.entries) {
+        if (!raw || typeof raw._id !== "string" || !raw._id) continue;
+        const { photo, ...entry } = raw;
+        const clean = {
+          _id: entry._id, date: String(entry.date || ""), payee: String(entry.payee || ""), desc: String(entry.desc || ""),
+          category: CATEGORIES.includes(entry.category) ? entry.category : "Other – purpose to confirm",
+          amount: r2(entry.amount), gst: r2(entry.gst), gstMode: ["incl", "manual", "none"].includes(entry.gstMode) ? entry.gstMode : (+entry.gst ? "manual" : "none"),
+          paidFrom: SOURCES.includes(entry.paidFrom) ? entry.paidFrom : SOURCES[0], bill: ["bill", "payment", "none"].includes(entry.bill) ? entry.bill : "none",
+          ref: String(entry.ref || ""), gstNo: String(entry.gstNo || ""), remarks: String(entry.remarks || ""),
+          hasPhoto: false, review: !!entry.review, at: +entry.at || Date.now(), edited: +entry.edited || null
+        };
+        const mine = have.get(clean._id);
+        const newer = !mine || (clean.edited || clean.at) > (mine.edited || mine.at || 0);
+        if (photo) { const b = await dataUrlToBlob(photo); if (b) { if (newer || !mine?.hasPhoto) await Store.putPhoto(clean._id, b); clean.hasPhoto = true; } }
+        if (!photo && mine?.hasPhoto) clean.hasPhoto = true;
+        if (newer) { await Store.put(clean); mine ? updated++ : added++; } else kept++;
+      }
+      if (data.settings && typeof data.settings === "object") {
+        const s = data.settings;
+        settings = { company: String(s.company || ""), uen: String(s.uen || ""), gstReg: ["yes", "no"].includes(s.gstReg) ? s.gstReg : "unknown",
+          address: String(s.address || ""), claimant: String(s.claimant || ""), approver: String(s.approver || "") };
+        await Store.putSettings(settings);
+      }
+      await reload(); showBackupInfo();
+      setMsg("bkMsg", `Restored: ${added} new expenses, ${updated} updated` + (kept ? `, ${kept} kept as they were (this device had newer edits)` : "") + ".", true);
+    } catch { setMsg("bkMsg", "That file isn't an Arasutech expenses backup, or it is damaged."); }
+  });
+
+  /* ================= 10. Start-up ================= */
+  (async () => {
+    try {
+      await Store.ready();
+      const s = await Store.getSettings();
+      if (s) settings = s; else await Store.putSettings(settings);
+      lastBackup = (await Store.getValue("lastBackup")) || null;
+      Store.keepSafe();
+      await reload();
+    } catch {
+      storageOk = false;
+      render();
+      setState("This browser won't let the page save data (private browsing, or the file was opened from a preview). Open it in Chrome or Safari normally, or from its web address.");
+      ["upBtn", "add", "bkBtn"].forEach(hide);
+    }
+  })();
+}
+
+</script>
+</body>
+</html>
